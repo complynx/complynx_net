@@ -16,7 +16,6 @@ version="1.1" class="lynxSvg" viewBox="0 0 150 150">
                             <a href="https://fb.me/dj.touchzouk" target="_blank">&#xf230;</a>
                             <a href="https://www.instagram.com/dj.touchzouk" target="_blank">&#xF16D;</a>
                             <a href="https://t.me/complynx" target="_blank">&#xF2C6;</a>
-                            <a href="skype:complynx.ru?call" target="_blank">&#xe800;</a>
                             <a href="https://www.linkedin.com/in/complynx" target="_blank">&#xf30c;</a>
                             <a href="https://github.com/complynx" target="_blank">&#xe804;</a>
                             <a href="https://vk.me/complynx" target="_blank">&#xe802;</a>
@@ -30,7 +29,6 @@ version="1.1" class="lynxSvg" viewBox="0 0 150 150">
                             <a href="https://fb.me/dj.touchzouk" title="Facebook: dj.touchzouk" target="_blank">&#xf230;</a>
                             <a href="https://www.instagram.com/dj.touchzouk" title="Instagram: @dj.touchzouk" target="_blank">&#xF16D;</a>
                             <a href="https://t.me/complynx" title="Telegram: @complynx" target="_blank">&#xF2C6;</a>
-                            <a href="skype:complynx.ru?call" title="Skype: complynx.ru" target="_blank">&#xe800;</a>
                             <a href="mailto:d.drizhuk@gmail.com" title="E-mail" target="_blank">&#xe801;</a>
                             <a href="https://www.linkedin.com/in/complynx" title="LinkedIn: complynx" target="_blank">&#xf30c;</a>
                             <a href="https://github.com/complynx" title="GitHub: complynx" target="_blank">&#xe804;</a>
