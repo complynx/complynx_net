@@ -64,9 +64,23 @@
 	  }
 	};
 	
+	// Turbo Pascal Real48 truncates the mantissa to 40 bits. This affects
+	// scores at the profile thresholds of 0.05 and 0.10.
+	function real48(value, magnitude = Math.abs(value)){
+	  if (!magnitude) return 0;
+	  const unit = 2 ** (Math.floor(Math.log2(magnitude)) - 39);
+	  return Math.trunc(value / unit) * unit;
+	}
+
+	// The DOS runtime aligns both mantissas before addition or subtraction.
+	function add48(a, b){
+	  const magnitude = Math.max(Math.abs(a), Math.abs(b));
+	  return real48(real48(a, magnitude) + real48(b, magnitude));
+	}
+
 	function descretify(v){
 	  var sgn=v>0?1:-1;
-	  var a=Math.floor(sgn*v);
+	  var a=Math.min(2, Math.trunc(20*Math.abs(v)));
 	  return sgn*a;
 	}
 	
@@ -83,9 +97,12 @@
 		db.TotalPowSum+=db.img[i].answer*db.img[i].power;
 		++db.AnswerTypeSum[db.img[i].answer];
 	  }
+	  // The ninth vector (sz) includes all 48 portraits.
+	  db.PowSum[8]=db.TotalPowSum;
+	  db.TypePowSum[8]=db.TotalTypePowSum;
 	  db.FittedResult=[];
 	  for(var i=0;i<9;++i){
-		db.FittedResult[i]=db.PowSum[i]/db.TypePowSum[i]-db.Means[i];
+		db.FittedResult[i]=add48(real48(db.PowSum[i]/db.TypePowSum[i]), -real48(db.Means[i]));
 	  }
 	  //--------------------------------------------------------------------------------------------
 	  db.SumMaxJK=[];
@@ -109,10 +126,10 @@
 			if(db.MinMulJK_I[j][k]>res)
 			  db.MinMulJK_I[j][k]=res;
 		  }
-		  db.SumMaxJK[j]+=db.MaxMulJK_I[j][k];
-		  db.SumMinJKNeg[j]=db.MinMulJK_I[j][k]-db.SumMinJKNeg[j];
+		  db.SumMaxJK[j]=add48(db.SumMaxJK[j], db.MaxMulJK_I[j][k]);
+		  db.SumMinJKNeg[j]=add48(db.SumMinJKNeg[j], -db.MinMulJK_I[j][k]);
 		}
-		db.Kettel[j]=2*(db.SumMaxJK[j]-db.SumMinJKNeg[j]);
+		db.Kettel[j]=add48(db.SumMaxJK[j], -db.SumMinJKNeg[j]);
 		db.KettelDescrete[j]=descretify(db.Kettel[j]);
 	  }
 	  //--------------------------------------------------------------------------------------------

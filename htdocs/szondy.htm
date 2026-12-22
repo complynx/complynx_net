@@ -392,9 +392,9 @@ nav {
 			}
 
 			function fn(num){
-				ret = '';
-				if(KD[i]==0) return '';
-				if(KD[i]>0) ret = 'F';
+				var ret = '';
+				if(KD[num]==0) return '';
+				if(KD[num]>0) ret = 'F';
 				else ret = 'f';
 				return ret + (num+1);
 			}
