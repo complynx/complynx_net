@@ -1,527 +1,330 @@
-<html>
+<!doctype html>
+<html lang="ru">
 <head>
-	<meta charset="UTF-8" />
-	<script type="text/javascript" src="./szondy.db.js"></script>
-	<script type="text/javascript" src="./szondy.js"></script>
-	<style type="text/css">
-		.qualities{
-			width: auto;
-			margin: auto;
-		}
-		.qualities td,.qualities th{
-			padding: 0px;
-			min-width: 1.3em;
-			border-radius: 0px;
-		}
-		.qualities th,.qualities .q-name{
-			text-align: center;
-		}
-		.qualities .q-name{
-			min-width: 1.5em;
-			font-weight: bold;
-			border-right: 1px solid #d0d0d0;
-		}
-		.qualities tbody td.q-1,
-		.qualities tbody td.q-2,
-		.qualities tbody td.q-4,
-		.qualities tbody td.q-5{
-			background-color: #ffebee;
-		}
-		.qualities tbody .qs1 td.q-1,
-		.qualities tbody .qs1 td.q-2,
-		.qualities tbody .qs2 td.q-2,
-		.qualities tbody td.q-3,
-		.qualities tbody .qs4 td.q-4,
-		.qualities tbody .qs5 td.q-4,
-		.qualities tbody .qs5 td.q-5{
-			background-color: #f44336;
-		}
-		.side-nav a{
-			overflow-y: hidden;
-		}
-
-
-		.side-nav .active{
-			display: none;
-		}
-body {
-	margin: 4em 0 0 0;
-	padding: 0;
-	font-family: Arial, Helvetica, sans-serif;
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тест Сонди — Кеттелла</title>
+<script src="./szondy.db.js"></script>
+<script src="./szondy.js"></script>
+<style>
+* { box-sizing: border-box }
+:root { --ink:#192438; --muted:#586579; --line:#dce1ea; --blue:#244fcd; --soft:#eef3ff }
+body { margin:0; color:var(--ink); background:white; font:17px/1.5 "Golos Text", "Helvetica Neue", system-ui, sans-serif }
+button, input { font:inherit; color:inherit }
+button, a { touch-action:manipulation; cursor:pointer }
+button { border:0; padding:0; background:none; min-height:44px }
+button:disabled { opacity:.45; cursor:default }
+a { color:var(--blue) }
+:focus-visible { outline:3px solid var(--blue); outline-offset:3px }
+header, .bar, .actions, .brand { display:flex; align-items:center; gap:20px }
+header { width:min(1120px,92%); margin:auto; min-height:78px; border-bottom:1px solid var(--line); font-size:15px }
+.brand { gap:10px; font-size:21px; font-weight:700; letter-spacing:-.6px; margin-right:auto }
+svg { color:var(--blue); flex:none }
+main { width:min(960px,92%); margin:auto }
+#test { text-align:center; padding:clamp(20px,4vh,52px) 0 max(18px,env(safe-area-inset-bottom)) }
+.bar { justify-content:space-between; color:var(--muted); font-size:15px; font-variant-numeric:tabular-nums }
+.bar b { color:var(--ink) }
+#back { display:flex; align-items:center; gap:8px }
+#back svg { color:inherit }
+.track { background:#e9edf5; height:4px; border-radius:2px }
+#fill { background:var(--blue); height:100%; border-radius:inherit }
+h1,h2,h3 { line-height:1.2; letter-spacing:-.035em; margin:0 }
+h1 { font-size:clamp(26px,3vw,38px) }
+#test h1 { margin:clamp(18px,4vh,48px) 0 6px }
+.hint { color:var(--muted); margin:0; font-size:16px }
+figure { margin:clamp(18px,3vh,36px) auto; position:relative; height:clamp(190px,36vh,340px); aspect-ratio:4/5; display:grid; place-items:center }
+figure svg { position:absolute; inset:0; width:100%; height:100%; color:#91a6df; pointer-events:none }
+#portrait { height:100%; width:100%; object-fit:contain; position:absolute }
+#retry { color:var(--blue); font-size:15px }
+#answers { display:grid; grid-template-columns:repeat(5,1fr); gap:12px }
+#answers button { border:1px solid #cdd5e2; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:16px 8px; line-height:1.25; font-size:16px; font-weight:550 }
+kbd { font:inherit; font-weight:650; width:34px; line-height:32px; border-radius:6px; color:var(--blue); background:var(--soft); font-variant-numeric:tabular-nums }
+#answers span { display:grid; align-items:center; min-height:2.5em; max-width:15ch; text-wrap:balance }
+#keys { margin:20px 0 0; color:var(--muted); font-size:14px }
+@media (hover:hover) {
+  button:enabled:hover { color:var(--blue) }
+  #answers button:enabled:hover { background:#f6f8ff; border-color:var(--blue) }
 }
-
-a{
-  text-decoration: none;
-  color: #555;
+#answers button:active, #answers button[aria-pressed=true] { border-color:var(--blue); background:var(--soft); color:var(--blue) }
+dialog { width:min(460px,92%); color:inherit; border:1px solid var(--line); padding:26px; border-radius:12px }
+dialog::backdrop { background:#16244455 }
+dialog h2 { font-size:24px }
+dialog p { margin:16px 0 }
+.primary { padding:10px 20px; border-radius:8px; color:white; background:var(--blue); font-weight:600 }
+.primary:enabled:hover { color:white; background:#16399c }
+input { width:100%; padding:10px; border:1px solid #acb7c8; border-radius:6px; margin:8px 0 20px; font-size:22px; letter-spacing:.25em }
+#result { max-width:680px; margin:40px auto; overflow-wrap:anywhere }
+.actions { flex-wrap:wrap; margin-top:22px; gap:8px 20px }
+#result h1:focus { outline:none }
+#code { color:var(--blue); letter-spacing:.08em }
+#result h2 { margin:32px 0 16px; font-size:24px }
+#result h3 { font-size:20px; margin:0 0 10px }
+article { border-top:1px solid var(--line); padding:20px 0 }
+article p { margin:8px 0 0 }
+table { width:100%; margin:26px 0; border-collapse:collapse; font-size:15px }
+td,th { text-align:center; border-bottom:1px solid var(--line); padding:9px 0; width:10% }
+th:first-child { text-align:left; width:50% }
+td.selected { background:var(--soft); color:var(--blue); font-weight:700 }
+@media(max-width:740px) {
+  header { gap:14px; min-height:58px; font-size:14px }
+  .brand { font-size:18px; gap:6px }
+  .brand span,#keys { display:none }
+  #test { padding-top:4px; min-height:calc(100svh - 58px); display:flex; flex-direction:column }
+  #test[hidden] { display:none }
+  .bar { font-size:14px }
+  #test h1 { margin:16px auto 4px; font-size:clamp(20px,5.6vw,26px); text-wrap:balance }
+  .hint { font-size:14px }
+  figure { height:clamp(150px,calc(100svh - 470px),310px); margin:auto; padding:0 }
+  #answers { grid-template-columns:1fr; gap:6px; padding-top:12px }
+  #answers button { flex-direction:row; min-height:clamp(46px,6.6svh,60px); padding:6px 12px; justify-content:flex-start; gap:14px }
+  #answers span { min-height:0; max-width:none; text-align:left }
+  kbd { width:30px; line-height:30px; flex:none }
+  table { font-size:13px }
+  #result { margin-top:24px }
 }
-a:hover{
-  color: #f44336;
+@media(max-width:740px) and (max-height:650px) {
+  header { min-height:46px }
+  #test { min-height:calc(100svh - 46px); padding:0 0 max(6px,env(safe-area-inset-bottom)) }
+  #test h1 { margin:8px 0 }
+  #test .hint { display:none }
+  #answers { padding-top:6px; gap:4px }
+  #answers button { min-height:44px; padding:4px 10px; font-size:15px }
+  figure { height:clamp(142px,calc(100svh - 412px),220px) }
 }
-
-
-section {
-  width: 700px;
-  margin: 0 auto;
-  margin-bottom: 5em;
+@media(min-width:741px) and (max-height:750px) {
+  header { min-height:56px }
+  #test { padding:8px 0 }
+  #test h1 { margin-top:14px; font-size:28px }
+  figure { height:clamp(150px,calc(100svh - 405px),290px); margin:14px auto }
+  #answers button { padding:8px }
+  #keys { margin-top:10px }
 }
-section.t-test-main {
-  max-width: 400px;
-  font-size: 1.5em;
+@media(max-height:500px) and (orientation:landscape) {
+  header { min-height:46px }
+  #test:not([hidden]) { display:grid; grid-template-columns:1fr 1fr; column-gap:18px; padding-top:0; min-height:0 }
+  .bar,.track { grid-column:1/-1 }
+  #test h1 { margin:10px 0; font-size:20px }
+  .hint,#keys { display:none }
+  figure { height:clamp(142px,48svh,240px); margin:auto }
+  #answers { grid-area:3/2/5/3; grid-template-columns:1fr; gap:4px; padding-top:8px }
+  #answers button { flex-direction:row; padding:4px 10px; min-height:44px; justify-content:flex-start }
+  #answers span { min-height:0; max-width:none }
 }
-#img1{
-  width:200px;
-}
-
-.progress {
-  background: #ffebee;
-  margin-bottom: 1em;
-}
-.progress div{
-  background: #f44336;
-}
-
-.card {
-  box-sizing: border-box;
-	border-radius: .3em;
-  box-shadow: 0px 5px 10px 0px #aaa;
-	width: 100%;
-	margin: 1em auto;
-	background-color: #ddd;
-}
-.card .card-content{
-	padding: 0;
-  box-sizing: border-box;
-}
-.card .card-content p {
-  margin: .5em 1em;
-}
-.card .card-content p:first-child {
-  padding-top: .7em;
-}
-.card .card-content:last-child {
-  padding-bottom: .3em;
-}
-.card .card-content .card-title {
-  display: block;
-  box-sizing: border-box;
-  padding: .1em 1em;
-  width: 100%;
-	border-top-left-radius: .3em;
-	border-top-right-radius: .3em;
-  font-size: 1.2em;
-  background-color: #eee;
-}
-.card .card-action a {
-  display: inline-block;
-	padding: .2em 1em;
-}
-
-		
-nav input[type="checkbox"],
-nav .hamburger-lines {
-  display: none;
-}
-
-nav {
-  box-shadow: 0px 5px 10px 0px #aaa;
-  position: fixed;
-  width: 100%;
-  background: #fff;
-  color: #000;
-  opacity: 0.85;
-  height: 3em;
-  z-index: 12;
-  top: 0;
-  left:0;
-}
-
-.navbar-container {
-  display: flex;
-  justify-content: space-between;
-  height: 3em;
-  align-items: center;
-  padding: 0 2em;
-}
-
-.menu-items {
-  order: 2;
-  display: flex;
-}
-
-.menu-items li {
-  list-style: none;
-  margin-left: 1.5rem;
-  font-size: 1.2rem;
-}
-
-.menu-items a {
-  text-decoration: none;
-  color: #444;
-  font-weight: 500;
-  transition: color 0.3s ease-in-out;
-}
-
-.menu-items a:hover {
-  color: #f44336;
-  transition: color 0.3s ease-in-out;
-}
-
-.logo {
-  order: 1;
-  font-size: 2.3rem;
-}
-
-
-@media (max-width: 768px) {
-  nav {
-    opacity: 0.95;
-  }
-  .modal .content{
-    width: 70%;
-  }
-  
-  section {
-    width: 90%;
-  }
-
-  .navbar-container input[type="checkbox"],
-  .navbar-container .hamburger-lines {
-    display: block;
-  }
-
-  .navbar-container {
-	display: block;
-	position: absolute;
-	height: 3em;
-	width: 100%;
-	padding: 0;
-  }
-
-  .navbar-container input[type="checkbox"] {
-    position: absolute;
-    display: block;
-    height: 32px;
-    width: 30px;
-    top: 20px;
-    left: 20px;
-    z-index: 5;
-    opacity: 0;
-  }
-
-  .navbar-container .hamburger-lines {
-    display: block;
-	height: 24px;
-	width: 35px;
-	position: absolute;
-	top: 12px;
-	left: 23px;
-	z-index: 2;
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
-  }
-
-  .navbar-container .hamburger-lines .line {
-    display: block;
-    height: 4px;
-    width: 100%;
-    border-radius: 10px;
-    background: #333;
-  }
-
-  .navbar-container .hamburger-lines .line1 {
-    transform-origin: 0% 0%;
-    transition: transform 0.4s ease-in-out;
-  }
-
-  .navbar-container .hamburger-lines .line2 {
-    transition: transform 0.2s ease-in-out;
-  }
-
-  .navbar-container .hamburger-lines .line3 {
-    transform-origin: 0% 100%;
-    transition: transform 0.4s ease-in-out;
-  }
-
-  nav .menu-items {
-    padding-top: 4em;
-	background: #fff;
-	height: 100vh;
-	max-width: 10em;
-	transform: translate(-150%);
-	display: flex;
-	flex-direction: column;
-	margin-left: -2em;
-	padding-left: 3em;
-	transition: transform 0.5s ease-in-out;
-	box-shadow: 5px 0px 10px 0px #aaa;
-	margin-top: 0;
-  }
-
-  nav .menu-items li {
-    margin-bottom: 1.5rem;
-    font-size: 1.3rem;
-    font-weight: 500;
-  }
-
-  .logo {
-	position: absolute;
-	top: .2em;
-	right: 15px;
-	font-size: 2rem;
-	margin: 0;
-  }
-
-  .navbar-container input[type="checkbox"]:checked ~ .menu-items {
-    transform: translateX(0);
-  }
-
-  .navbar-container input[type="checkbox"]:checked ~ .hamburger-lines .line1 {
-    transform: rotate(35deg);
-  }
-
-  .navbar-container input[type="checkbox"]:checked ~ .hamburger-lines .line2 {
-    transform: scaleY(0);
-  }
-
-  .navbar-container input[type="checkbox"]:checked ~ .hamburger-lines .line3 {
-    transform: rotate(-35deg);
-  }
-}
-	</style>
-	<script>
-		mute_hash_checker=false;
-
-		function closeAll() {
-			document.querySelectorAll("section").forEach(s=>s.style.display="none");
-			document.querySelectorAll("ul li").forEach(s=>s.classList.remove("active"));
-		}
-		function openTSmth(smth){
-			closeAll();
-			document.querySelector("section.t-"+smth).style.display="";
-			document.querySelector("ul li.t-"+smth)?.classList.add("active");
-		}
-		function switchToT(smth){
-			document.querySelectorAll("section").forEach(s=>s.style.display="none");
-			document.querySelector("section.t-"+smth).style.display="";
-		}
-		function openProfile() {
-			openTSmth("profile");
-			document.querySelector("#profile").value='';
-		}
-		function openInfo() {
-			openTSmth("info");
-		}
-		function openTest(){
-			openTSmth("test");
-		}
-		function startTest(){
-			Szondy.startTest();
-			switchToT("test-main");
-		}
-		function getHash(){
-			if(mute_hash_checker) return 1;
-			h=location.hash.substr(1);
-			if(h.indexOf("info")>=0) return openInfo();
-			if(h.indexOf("test")>=0) return openTest();
-			if((p=h.match(/profile=([0-9]*)/i))){
-				return convertFrom(p[1]);
-			}
-			if(h.indexOf("profile")>=0) return openProfile();
-		}
-
-		function shift(x){
-			Szondy.shift(x);
-			document.getElementById('testprogress').style.width = (Szondy.getProgress()*100)+"%";
-		}
-		function answer(a){
-			Szondy.answer(a);
-			document.getElementById('testprogress').style.width = (Szondy.getProgress()*100)+"%";
-			if(Szondy.getProgress()==1)
-				makeProfile();
-		}
-		function makeProfileStr(){
-			str='';
-			for(var i=0;i<Szondy.db.KettelDescrete.length;++i){
-				str += (Szondy.db.KettelDescrete[i]+3);
-			}
-			return str;
-		}
-		
-		function isNumeric(value) {
-			return !isNaN(parseFloat(value)) && isFinite(value);
-		}
-		function parseProfileStr(str){
-			if(!str)
-				str = document.getElementById("profile").value;
-			var i;
-			str=str.trim().split("").filter(function(x){return isNumeric(x);});
-			Szondy.db.KettelDescrete=[];
-			for(i=0;i<str.length && i<4;++i){
-				Szondy.db.KettelDescrete[i] = (new Number(str[i])) - 3;
-			}
-			for(;i<4;++i){
-				Szondy.db.KettelDescrete[i] = 0;
-			}
-		}
-		function makeProfile(){
-			var db = Szondy.db, K=db.Kettel, KD=db.KettelDescrete, f=db.factors;
-			switchToT("profile-main");
-
-			mute_hash_checker = true;
-			location.hash = "#profile=" + makeProfileStr();
-			mute_hash_checker = false;
-
-			var result="<h3>По факторам:</h3>";
-
-			for(var i=0;i<KD.length;++i){
-				document.querySelector(".qualities .q-type-" + f[i].index).classList.remove("qs1");
-				document.querySelector(".qualities .q-type-" + f[i].index).classList.remove("qs2");
-				document.querySelector(".qualities .q-type-" + f[i].index).classList.remove("qs3");
-				document.querySelector(".qualities .q-type-" + f[i].index).classList.remove("qs4");
-				document.querySelector(".qualities .q-type-" + f[i].index).classList.remove("qs5");
-				document.querySelector(".qualities .q-type-" + f[i].index).classList.add("qs"+(KD[i]+3));
-				var factor = '<b>'+f[i].index+' — «'+f[i].title+'»</b> У вас: '+KD[i];
-				factor+="<p><b>Описание:</b> "+f[i].about+"</p>";
-				factor+="<p><b>Ваша характеристика:</b></p><p>";
-				factor += f[i][''+KD[i]];
-				if(KD[i]>0) factor += '</p>'+f[i]['+']+'<p>';
-				if(KD[i]<0) factor += '</p>'+f[i]['-']+'<p>';
-				factor += '</p>';
-				result+=factor + '<br>';
-			}
-
-			function fn(num){
-				var ret = '';
-				if(KD[num]==0) return '';
-				if(KD[num]>0) ret = 'F';
-				else ret = 'f';
-				return ret + (num+1);
-			}
-
-			result+="<h3>Комбинации:</h3>";
-			var C=db.combinations;
-
-			for(var i=0;i<3;++i){
-				for(var j=i+1;j<4;++j){
-					var ij = fn(i)+fn(j);
-					if(C[ij]){
-						var comb = "<p><b>"+ij+":</b> "+C[ij]+"</p>";
-						result+=comb;
-					}
-				}
-			}
-
-			document.getElementById("result").innerHTML = result;
-		}
-		function convertFrom(s){
-			parseProfileStr(s);
-			makeProfile();
-		}
-
-		function convertTo(){
-			switchToT('profile');
-			document.getElementById("profile").value = makeProfileStr();
-		}
-	</script>
+</style>
 </head>
-<body onReady="b=document.body;">
-	<nav>
-	  <div class="navbar-container container">
-		  <input type="checkbox" name="" id="">
-		  <div class="hamburger-lines">
-			  <span class="line line1"></span>
-			  <span class="line line2"></span>
-			  <span class="line line3"></span>
-		  </div>
-		  <ul class="menu-items">
-			<li class="t-info active"><a href="#info">Описание</a></li>
-			<li class="t-test"><a href="#test">Пройти</a></li>
-			<li class="t-profile"><a href="#profile">Профайл</a></li>
-		  </ul>
-		  <h1 class="logo">Тест Сонди-Кеттела</h1>
-	  </div>
-	</nav>
-	<script type="text/javascript">
-	// $(".button-collapse").sideNav();
-	
-	setTimeout(()=>{
-		Szondy.GUI.setImgElement(document.getElementById("img1"));
-		openInfo();
-		window.addEventListener('hashchange', getHash);
-		getHash();
-	}, 1);
-	</script>
-	<section class="t-test-main">
-		<img id="img1"><br>
-		<a id="a1" href="#" onClick="answer(1);return false">Не нравится</a><br>
-		<a id="a1" href="#" onClick="answer(2);return false">Так себе</a><br>
-		<a id="a1" href="#" onClick="answer(3);return false">Более-менее</a><br>
-		<a id="a1" href="#" onClick="answer(4);return false">Нормально</a><br>
-		<a id="a1" href="#" onClick="answer(5);return false">Нравится</a>
-		<h4>Прогресс:</h4>
-		<div class="progress">
-			<div class="determinate" id='testprogress' style="width: 0%">&nbsp;</div>
-		</div>
-		<a id="a1" href="#" onClick="shift(-1);return false">Назад</a>
-	</section>
-	<section class="t-profile-main">
-		<h2>Профайл</h2>
-		<table class="qualities">
-			<thead>
-				<tr>
-					<th class="q-name"></th><th class="q-1">-2</th><th class="q-2">-1</th><th class="q-3">0</th><th class="q-4">1</th><th class="q-5">2</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr class="q-type-F1">
-					<td class="q-name">F1</td><td class="q-1"></td><td class="q-2"></td><td class="q-3"></td><td class="q-4"></td><td class="q-5"></td>
-				</tr>
-				<tr class="q-type-F2">
-					<td class="q-name">F2</td><td class="q-1"></td><td class="q-2"></td><td class="q-3"></td><td class="q-4"></td><td class="q-5"></td>
-				</tr>
-				<tr class="q-type-F3">
-					<td class="q-name">F3</td><td class="q-1"></td><td class="q-2"></td><td class="q-3"></td><td class="q-4"></td><td class="q-5"></td>
-				</tr>
-				<tr class="q-type-F4">
-					<td class="q-name">F4</td><td class="q-1"></td><td class="q-2"></td><td class="q-3"></td><td class="q-4"></td><td class="q-5"></td>
-				</tr>
-			</tbody>
-		</table>
-		<a href="#" onClick="convertTo();return false">Получить шифр</a>
-		<h2>Расшифровка</h2>
-		<div id="result"></div>
-	</section>
-	<section class="t-info">
-		<div class="card">
-			<div class="card-content">
-				<span class="card-title">Что это</span>
-				<p>Это тест, основанный на тесте Сонди, выводящий вторичные факторы Кеттела.</p>
-			</div>
-			<div class="card-action">
-				<a href="#test">Пройти</a>
-				<a href="#profile">Профайл</a>
-			</div>
-	    </div>
-	</section>
-	<section class="t-test">
-		<h3>Инструкция</h3>
-		<p>Вам будет представлена серия изображений людей. От вас требуется оценить каждого человека по пятибальной шкале, насколько он(а) вам нравится.</p>
-		<p>Оценивайте по первому впечатлению, не стоит долго думать над ответом.</p>
-		<p>Если что-либо не понятно, обратитесь за разъяснением к экспериментатору.</p>
-		<a href="#" onclick="startTest();return false">Начать тест</a>
-	</section>
-	<section class="t-profile">
-		<label for="profile">Шифр вашего профайла <input id="profile" type="text" class="validate" autofocus></label>
-		<a href="#" onclick="convertFrom();return false">Расшифровка</a>
-		<p>Если вы получили профиль не через нашу программу, то чтобы получить расшифровку, запишите профиль следующим образом:</p>
-		<ol>
-			<li>Возьмите факторы по порядку</li>
-			<li>Если факторы в единицах Кеттела, то поделите каждый пополам</li>
-			<li>Если факторы в единицах данного теста, прибавьте к каждому 3</li>
-			<li>Впишите полученные цифры</li>
-		</ol>
-	</section>
+<body>
+<header>
+  <div class="brand">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M3 11V4h7m12 0h7v7m0 10v7h-7m-12 0H3v-7"/>
+      <path d="M9 24c0-4 3-6 7-6s7 2 7 6M20 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z"/>
+    </svg>
+    <div>Сонди<span> — Кеттелл</span></div>
+  </div>
+  <button id="about">О тесте</button>
+  <button id="enter">Ввести код</button>
+</header>
+<main>
+  <section id="test">
+    <div class="bar">
+      <button id="back" aria-keyshortcuts="ArrowLeft"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>Назад</button>
+      <span aria-live="polite" aria-atomic="true">Портрет <b id="number"></b> из 48</span>
+    </div>
+    <div class="track"><div id="fill"></div></div>
+    <h1>Насколько вам нравится это лицо?</h1>
+    <p class="hint">Доверьтесь первому впечатлению</p>
+    <figure>
+      <img id="portrait" alt="Портрет для оценки">
+      <svg viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 21V1h20m158 0h20v20m0 208v20h-20m-158 0H1v-20"/></svg>
+      <button id="retry" hidden>Загрузить ещё раз</button>
+    </figure>
+    <div id="answers" role="group" aria-label="Оценка портрета"></div>
+    <p id="keys">Клавиши 1–5 для оценки · ← для возврата</p>
+  </section>
+  <section id="result" hidden>
+    <h1 tabindex="-1">Ваш профиль <span id="code"></span></h1>
+    <div class="actions"><button class="primary" id="copy">Скопировать ссылку</button><button id="restart">Пройти заново</button></div>
+    <table aria-label="Значения факторов">
+      <thead><tr><th>Фактор</th><th>−2</th><th>−1</th><th>0</th><th>+1</th><th>+2</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div id="details"></div>
+    <p class="hint">Результат теста не является диагнозом.</p>
+  </section>
+</main>
+<dialog id="info" aria-labelledby="info-title">
+  <h2 id="info-title">Тест Сонди — Кеттелла</h2>
+  <p>Оцените 48 портретов по первому впечатлению. Это займёт около пяти минут. Чтобы исправить ответ, нажмите «Назад».</p>
+  <p>Модифицированный тест Сонди разработали А. Б. Добрович и А. Л. Пажитнов в 1988 году. По вашим ответам программа оценивает четыре вторичных фактора Кеттелла.</p>
+  <p>В конце вы получите четырёхзначный код. Сохраните его, чтобы снова открыть расшифровку.</p>
+  <form method="dialog"><button class="primary">Понятно</button></form>
+</dialog>
+<dialog id="entry" aria-labelledby="entry-title">
+  <form id="lookup">
+    <h2 id="entry-title">Открыть профиль</h2>
+    <p><label for="digits">Введите четыре цифры от 1 до 5</label></p>
+    <input id="digits" title="Четыре цифры от 1 до 5" inputmode="numeric" pattern="[1-5]{4}" required maxlength="4" placeholder="3333" autofocus>
+    <div class="actions"><button class="primary">Открыть</button><button type="button" id="cancel">Отмена</button></div>
+  </form>
+</dialog>
+<script>
+'use strict';
+const $ = selector => document.querySelector(selector);
+const {db} = Szondy;
+const labels = ['Крайне не нравится', 'Не нравится', 'Чем-то нравится, чем-то нет', 'Нравится', 'Очень нравится'];
+const choices = labels.map((label, index) => {
+  const button = document.createElement('button');
+  const value = index + 1;
+  button.innerHTML = '<kbd>' + value + '</kbd><span>' + label + '</span>';
+  button.setAttribute('aria-keyshortcuts', value);
+  button.onclick = () => answer(value);
+  $('#answers').append(button);
+  return button;
+});
 
+const portrait = $('#portrait');
+const preload = new Image();
+let current = 0;
+let ready = false;
+function setReady(value) {
+  ready = value;
+  for (const choice of choices) choice.disabled = !value;
+}
+portrait.onload = () => setReady(true);
+portrait.onerror = () => {
+  portrait.hidden = true;
+  $('#retry').hidden = false;
+};
+function showPortrait() {
+  current = Math.round(Szondy.getProgress() * db.img.length);
+  $('#back').disabled = current === 0;
+  $('#number').textContent = current + 1;
+  $('#fill').style.width = (current + 1) / db.img.length * 100 + '%';
+  choices.forEach((choice, i) => choice.setAttribute('aria-pressed', db.img[current].answer === i + 1));
+  setReady(false);
+  portrait.hidden = false;
+  $('#retry').hidden = true;
+  portrait.src = Szondy.getImgName();
+  const next = db.img[current + 1];
+  if (next) preload.src = Szondy.pathToImages + '/' + next.name + '.jpg';
+}
+Szondy.GUI.updateImg = showPortrait;
+$('#retry').onclick = showPortrait;
+function answer(value) {
+  if (!ready || $('#test').hidden) return;
+  Szondy.answer(value);
+  if (Szondy.getProgress() === 1) {
+    setReady(false);
+    location.hash = 'profile=' + db.KettelDescrete.map(x => x + 3).join('');
+  }
+}
+function back() {
+  if (current > 0) Szondy.shift(-1);
+}
+$('#back').onclick = back;
+document.addEventListener('keydown', event => {
+  if ($('#test').hidden || $('dialog[open]') || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  if (!/^[1-5]$/.test(event.key) && event.key !== 'ArrowLeft') return;
+  event.preventDefault();
+  if (event.repeat) return;
+  if (event.key === 'ArrowLeft') back();
+  else answer(Number(event.key));
+});
+
+function profile(code) {
+  const scores = Array.from(code, digit => Number(digit) - 3);
+  $('#code').textContent = code;
+  $('tbody').replaceChildren();
+  const details = $('#details');
+  details.replaceChildren();
+  const names = ['Тревога', 'Экстраверсия', 'Чувствительность', 'Конформность'];
+  const keys = scores.map((v, i) => v === 0 ? '' : (v > 0 ? 'F' : 'f') + (i + 1));
+  scores.forEach((v, i) => {
+    const factor = db.factors[i];
+    const row = $('tbody').insertRow();
+    const heading = document.createElement('th');
+    heading.scope = 'row';
+    heading.textContent = factor.index + ' · ' + names[i];
+    row.append(heading);
+    for (let n = -2; n <= 2; n++) {
+      const cell = row.insertCell();
+      if (n === v) {
+        cell.className = 'selected';
+        cell.textContent = v > 0 ? '+' + v : v;
+      }
+    }
+    const article = document.createElement('article');
+    const title = document.createElement('h3');
+    title.textContent = heading.textContent;
+    article.append(title);
+    for (const text of [factor.about.replace('</a>', ''), factor[v], v && factor[v > 0 ? '+' : '-']]) {
+      if (!text) continue;
+      const p = document.createElement('p');
+      p.textContent = text;
+      article.append(p);
+    }
+    details.append(article);
+  });
+  const pairs = document.createElement('div');
+  keys.forEach((key, i) => {
+    for (const other of keys.slice(i + 1)) {
+      const name = key + other;
+      if (!db.combinations[name]) continue;
+      const p = document.createElement('p');
+      p.textContent = name + ' · ' + db.combinations[name];
+      pairs.append(p);
+    }
+  });
+  if (pairs.childElementCount) {
+    const title = document.createElement('h2');
+    title.textContent = 'Сочетания факторов';
+    details.append(title, pairs);
+  }
+  $('#copy').textContent = 'Скопировать ссылку';
+  $('#result h1').focus({preventScroll:true});
+}
+$('#copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(location.href);
+    $('#copy').textContent = 'Ссылка скопирована';
+  } catch {
+    prompt('Скопируйте ссылку', location.href);
+  }
+};
+$('#about').onclick = () => $('#info').showModal();
+$('#enter').onclick = () => {
+  $('#digits').value = '';
+  $('#entry').showModal();
+};
+$('#cancel').onclick = () => $('#entry').close();
+$('#lookup').onsubmit = event => {
+  event.preventDefault();
+  $('#entry').close();
+  location.hash = 'profile=' + $('#digits').value;
+};
+function start() {
+  for (const image of db.img) delete image.answer;
+  Szondy.startTest();
+}
+$('#restart').onclick = () => {
+  start();
+  location.hash = 'test';
+};
+function route() {
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+  const match = location.hash.match(/^#profile=([1-5]{4})$/i);
+  $('#test').hidden = !!match;
+  $('#result').hidden = !match;
+  if (match) profile(match[1]);
+  else {
+    if (!portrait.hasAttribute('src') || Szondy.getProgress() === 1) start();
+    if (location.hash === '#info') $('#info').showModal();
+    if (location.hash.startsWith('#profile')) $('#enter').click();
+  }
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
 </body>
 </html>
