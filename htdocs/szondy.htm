@@ -60,7 +60,12 @@ input { width:100%; padding:10px; border:1px solid #acb7c8; border-radius:6px; m
 #result h2 { margin:32px 0 16px; font-size:24px }
 #result h3 { font-size:20px; margin:0 0 10px }
 article { border-top:1px solid var(--line); padding:20px 0 }
-article p { margin:8px 0 0 }
+article p, article .hint { margin:8px 0 0 }
+#guide { color:var(--blue); text-decoration:underline; text-underline-offset:3px }
+#info { width:min(580px,92%) }
+#info ul { padding-left:20px }
+#info li { margin:6px 0 }
+#info h3 { font-size:19px; margin-top:22px }
 table { width:100%; margin:26px 0; border-collapse:collapse; font-size:15px }
 td,th { text-align:center; border-bottom:1px solid var(--line); padding:9px 0; width:10% }
 th:first-child { text-align:left; width:50% }
@@ -144,19 +149,30 @@ td.selected { background:var(--soft); color:var(--blue); font-weight:700 }
   <section id="result" hidden>
     <h1 tabindex="-1">Ваш профиль <span id="code"></span></h1>
     <div class="actions"><button class="primary" id="copy">Скопировать ссылку</button><button id="restart">Пройти заново</button></div>
+    <p class="hint">Это интерпретация по методике А. Б. Добровича и А. Л. Пажитнова (1988). Результат не является диагнозом и не заменяет консультацию специалиста. <button id="guide">Как читать профиль</button></p>
     <table aria-label="Значения факторов">
       <thead><tr><th>Фактор</th><th>−2</th><th>−1</th><th>0</th><th>+1</th><th>+2</th></tr></thead>
       <tbody></tbody>
     </table>
     <div id="details"></div>
-    <p class="hint">Результат теста не является диагнозом.</p>
   </section>
 </main>
 <dialog id="info" aria-labelledby="info-title">
   <h2 id="info-title">Тест Сонди — Кеттелла</h2>
   <p>Оцените 48 портретов по первому впечатлению. Это займёт около пяти минут. Чтобы исправить ответ, нажмите «Назад».</p>
-  <p>Модифицированный тест Сонди разработали А. Б. Добрович и А. Л. Пажитнов в 1988 году. По вашим ответам программа оценивает четыре вторичных фактора Кеттелла.</p>
-  <p>В конце вы получите четырёхзначный код. Сохраните его, чтобы снова открыть расшифровку.</p>
+  <p>Сохраните четырёхзначный код в конце теста. По нему можно снова открыть расшифровку.</p>
+  <h3>Как читать профиль</h3>
+  <p>Каждая цифра кода соответствует одной шкале. В таблице 0 означает середину шкалы. Минус и плюс показывают направление, а не плохую или хорошую оценку.</p>
+  <ul>
+    <li><b>F1.</b> От спокойствия к повышенной возбудимости.</li>
+    <li><b>F2.</b> От сдержанности в общении к открытости.</li>
+    <li><b>F3.</b> От эмоциональной восприимчивости к твёрдости и неуступчивости.</li>
+    <li><b>F4.</b> От склонности соглашаться с другими к независимости и напористости.</li>
+  </ul>
+  <h3>Откуда взялся тест</h3>
+  <p>В 1988 году А. Б. Добрович и А. Л. Пажитнов разработали модифицированный тест Сонди для IBM PC. Авторы связали оценки портретов с четырьмя вторичными факторами Кеттелла.</p>
+  <p>Веб-версия воспроизводит расчёт и основные тексты DOS-программы. Названия шкал и дополнительные пояснения добавлены в веб-версии.</p>
+  <p>Используйте результат для самонаблюдения. Он не является диагнозом и не заменяет консультацию специалиста.</p>
   <form method="dialog"><button class="primary">Понятно</button></form>
 </dialog>
 <dialog id="entry" aria-labelledby="entry-title">
@@ -237,7 +253,7 @@ function profile(code) {
   $('tbody').replaceChildren();
   const details = $('#details');
   details.replaceChildren();
-  const names = ['Тревога', 'Экстраверсия', 'Чувствительность', 'Конформность'];
+  const names = ['Тревога', 'Экстраверсия', db.factors[2].title, db.factors[3].title];
   const keys = scores.map((v, i) => v === 0 ? '' : (v > 0 ? 'F' : 'f') + (i + 1));
   scores.forEach((v, i) => {
     const factor = db.factors[i];
@@ -257,12 +273,14 @@ function profile(code) {
     const title = document.createElement('h3');
     title.textContent = heading.textContent;
     article.append(title);
-    for (const text of [factor.about.replace('</a>', ''), factor[v], v && factor[v > 0 ? '+' : '-']]) {
-      if (!text) continue;
-      const p = document.createElement('p');
-      p.textContent = text;
-      article.append(p);
-    }
+    const original = document.createElement('p');
+    original.textContent = factor[v];
+    article.append(original);
+    const note = document.createElement('p');
+    note.className = 'hint';
+    note.textContent = 'Пояснение веб-версии. ' + factor.about.replace('</a>', '');
+    if (v) note.append(' ' + factor[v > 0 ? '+' : '-']);
+    article.append(note);
     details.append(article);
   });
   const pairs = document.createElement('div');
@@ -291,7 +309,7 @@ $('#copy').onclick = async () => {
     prompt('Скопируйте ссылку', location.href);
   }
 };
-$('#about').onclick = () => $('#info').showModal();
+$('#about').onclick = $('#guide').onclick = () => $('#info').showModal();
 $('#enter').onclick = () => {
   $('#digits').value = '';
   $('#entry').showModal();
